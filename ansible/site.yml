@@ -1,0 +1,140 @@
+---
+# ==============================================================================
+# Declarative Linux & Container Infrastructure-as-Code Playbook (Ansible)
+# Target: Raspberry Pi Edge Server (smpi / 192.168.50.199)
+# Dry-Run Test: ansible-playbook -i inventory.ini site.yml --check --diff
+# Apply Live:   ansible-playbook -i inventory.ini site.yml
+# ==============================================================================
+
+- name: Provision and Configure Raspberry Pi Edge Homelab & Hybrid NAS Tiering
+  hosts: pi_edge
+  become: true
+  vars:
+    pi_user: shai
+    nas_server_export: "192.168.50.179:/Volume1/storage"
+    nas_mount_point: "/mnt/nas_shai"
+    homelab_root: "/home/shai"
+
+  tasks:
+    # --------------------------------------------------------------------------
+    # 1. OS Packages & Kernel Networking Prerequisites
+    # --------------------------------------------------------------------------
+    - name: Ensure required Linux networking, NFS, and container packages are installed
+      ansible.builtin.apt:
+        name:
+          - nfs-common
+          - hostapd
+          - udhcpd
+          - iptables-persistent
+          - wireguard-tools
+          - curl
+          - git
+        state: present
+        update_cache: true
+
+    - name: Enable IPv4 kernel packet forwarding for NAT Hotspot & WireGuard VPN
+      ansible.posix.sysctl:
+        name: net.ipv4.ip_forward
+        value: "1"
+        sysctl_set: true
+        state: present
+        reload: true
+
+    # --------------------------------------------------------------------------
+    # 2. Storage Tiering: Local High-IOPS Directories & 3.7TB NFSv4 NAS Mount
+    # --------------------------------------------------------------------------
+    - name: Create local high-IOPS directories for Postgres Vector DB & AI Model Cache
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0755"
+      loop:
+        - "{{ homelab_root }}/pi-server/immich_data/postgres"
+        - "{{ homelab_root }}/pi-server/immich_data/model-cache"
+        - "{{ homelab_root }}/pi-server/backups"
+        - "{{ nas_mount_point }}"
+
+    - name: Configure and mount 3.7TB NFSv4 NAS in /etc/fstab with fault-tolerant flags
+      ansible.posix.mount:
+        src: "{{ nas_server_export }}"
+        path: "{{ nas_mount_point }}"
+        fstype: nfs
+        opts: "defaults,timeo=900,retrans=5,_netdev"
+        state: mounted
+
+    # --------------------------------------------------------------------------
+    # 3. Self-Healing Wireless Router (systemd + MediaTek mt7921u recovery)
+    # --------------------------------------------------------------------------
+    - name: Mask conflicting system dnsmasq service (handled by Pi-hole & udhcpd)
+      ansible.builtin.systemd:
+        name: dnsmasq.service
+        enabled: false
+        masked: true
+
+    - name: Deploy custom Extreme WiFi Hotspot systemd service unit
+      ansible.builtin.copy:
+        src: ../networking/hotspot.service
+        dest: /etc/systemd/system/hotspot.service
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd and restart hotspot
+
+    - name: Deploy self-healing Wi-Fi kernel driver & iptables NAT recovery script
+      ansible.builtin.copy:
+        src: ../networking/fix_wifi.sh
+        dest: "{{ homelab_root }}/fix_wifi.sh"
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0775"
+
+    - name: Ensure hotspot.service is enabled on boot
+      ansible.builtin.systemd:
+        name: hotspot.service
+        enabled: true
+        daemon_reload: true
+
+    # --------------------------------------------------------------------------
+    # 4. Disaster Recovery & Automated Cron Jobs
+    # --------------------------------------------------------------------------
+    - name: Deploy fault-tolerant NAS + S3 backup script
+      ansible.builtin.copy:
+        src: ../automation/backup_to_nas.sh
+        dest: "{{ homelab_root }}/pi-server/backups/backup.sh"
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0775"
+
+    - name: Schedule nightly NAS disaster recovery backup at 00:00 (root crontab)
+      ansible.builtin.cron:
+        name: "Nightly Pi-Server Backup to NFS NAS"
+        user: root
+        minute: "0"
+        hour: "0"
+        job: "/bin/bash {{ homelab_root }}/pi-server/backups/backup.sh >/dev/null 2>&1"
+        state: present
+
+    - name: Schedule self-healing Wi-Fi driver reset on boot (root crontab)
+      ansible.builtin.cron:
+        name: "Self-healing mt7921u WiFi Hotspot recovery on reboot"
+        user: root
+        special_time: reboot
+        job: "sleep 60 && {{ homelab_root }}/fix_wifi.sh > {{ homelab_root }}/fix_wifi.log 2>&1"
+        state: present
+
+    - name: Schedule 15-minute media ingestion job (user crontab)
+      ansible.builtin.cron:
+        name: "15m Automated Media Ingestion"
+        user: "{{ pi_user }}"
+        minute: "*/15"
+        job: "{{ homelab_root }}/pi-server/jellyfin/scripts/auto_download.sh > /dev/null 2>&1"
+        state: present
+
+  handlers:
+    - name: Reload systemd and restart hotspot
+      ansible.builtin.systemd:
+        name: hotspot.service
+        daemon_reload: true
+        state: restarted

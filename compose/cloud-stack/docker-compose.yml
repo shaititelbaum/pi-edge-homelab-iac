@@ -1,0 +1,112 @@
+# ==============================================================================
+# Stateful Cloud & AI Photo Stack (Immich, pgvecto-rs, Nextcloud, Syncthing, Pi-hole)
+# Architectural Highlight: Hybrid Storage Tiering
+#   - High-IOPS workloads (PostgreSQL vector DB & ML model cache) -> Local Pi SSD/Storage
+#   - Bulk sequential storage (Original photos, Nextcloud data, Syncthing) -> 3.7TB NFSv4 NAS
+# ==============================================================================
+
+services:
+  immich-server:
+    container_name: immich_server
+    image: ghcr.io/immich-app/immich-server:release
+    network_mode: host
+    volumes:
+      # Tier 2 (NFSv4 NAS): Central upload & bulk photo repository
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/external:/usr/src/app/upload
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/external/original:/usr/src/app/external:ro
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - DB_HOSTNAME=${DB_HOSTNAME:-127.0.0.1}
+      - REDIS_HOSTNAME=${REDIS_HOSTNAME:-127.0.0.1}
+      - DB_USERNAME=${POSTGRES_USER:-postgres}
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - DB_DATABASE_NAME=${IMMICH_DB_NAME:-immich}
+      - IMMICH_PORT=2283
+      - IMMICH_HOST=0.0.0.0
+      - IMMICH_MACHINE_LEARNING_URL=http://127.0.0.1:3003
+    restart: always
+
+  immich-machine-learning:
+    container_name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:release
+    network_mode: host
+    volumes:
+      # Tier 1 (Local Low-Latency Disk): AI model cache requires fast local I/O
+      - /home/shai/pi-server/immich_data/model-cache:/cache
+    environment:
+      - IMMICH_HOST=0.0.0.0
+      - IMMICH_PORT=3003
+    restart: always
+
+  immich_postgres:
+    container_name: immich_postgres
+    image: tensorchord/pgvecto-rs:pg14-v0.2.0
+    network_mode: host
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_DB=${IMMICH_DB_NAME:-immich}
+    volumes:
+      # Tier 1 (Local High-IOPS Disk): Vector DB must stay on local storage to prevent NFS locking & latency
+      - /home/shai/pi-server/immich_data/postgres:/var/lib/postgresql/data
+    restart: always
+
+  immich_redis:
+    container_name: immich_redis
+    image: redis:6.2-alpine
+    network_mode: host
+    restart: always
+
+  nextcloud:
+    image: nextcloud:latest
+    container_name: nextcloud
+    ports:
+      - "8080:80"
+    volumes:
+      # Tier 2 (NFSv4 NAS): Offload heavy user data to 3.7TB NAS
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/nextcloud_data_test:/var/www/html/data
+      # Tier 1 (Local Disk): Keep PHP/Apache configuration local
+      - ./nextcloud_config:/var/www/html/config
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/external/original:/photos_original:rw
+    environment:
+      - NEXTCLOUD_TRUSTED_DOMAINS=${PI_HOST_IP:-192.168.50.199} ${PI_HOSTNAME:-smpi.local}
+      - POSTGRES_HOST=${PI_HOST_IP:-192.168.50.199}
+      - POSTGRES_DB=${NEXTCLOUD_DB_NAME:-nextcloud_db}
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    restart: always
+
+  pihole:
+    container_name: pihole
+    image: pihole/pihole:latest
+    network_mode: host
+    environment:
+      - TZ=${TZ:-Asia/Jerusalem}
+      - WEBPASSWORD=${PIHOLE_WEBPASSWORD}
+      - DNSMASQ_LISTENING=all
+    volumes:
+      - ./etc-pihole:/etc/pihole
+      - ./etc-dnsmasq.d:/etc/dnsmasq.d
+    restart: always
+
+  syncthing:
+    image: syncthing/syncthing:latest
+    container_name: syncthing
+    user: "1000:1000"
+    ports:
+      - "8384:8384"
+      - "22000:22000/tcp"
+      - "22000:22000/udp"
+      - "21027:21027/udp"
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - STGUIADDRESS=0.0.0.0:8384
+    volumes:
+      - ./syncthing_config:/var/syncthing/config
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/external/original:/var/syncthing/photos
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/nextcloud_data_test:/var/syncthing/nextcloud_files
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/Macbook_Neo:/var/syncthing/Macbook_Neo
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/Macbook_Pro:/var/syncthing/Macbook_Pro
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/Windows_PC:/var/syncthing/Windows_PC
+    restart: always

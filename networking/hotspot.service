@@ -1,0 +1,29 @@
+[Unit]
+Description=Extreme WiFi Hotspot & Isolated NAT Router (wlan1)
+After=network.target
+
+[Service]
+Type=simple
+# Decouple external USB radio (wlan1) from NetworkManager & clear soft-blocks
+ExecStartPre=-/usr/bin/nmcli device set wlan1 managed no
+ExecStartPre=-/usr/sbin/rfkill unblock wifi
+ExecStartPre=/usr/bin/sleep 2
+ExecStartPre=/usr/sbin/ip addr flush dev wlan1
+ExecStartPre=/usr/sbin/ip addr add 192.168.10.1/24 dev wlan1
+ExecStartPre=/usr/sbin/ip link set wlan1 up
+
+# Idempotent iptables NAT Masquerading (wlan1 -> eth0) & Kernel IPv4 Forwarding
+ExecStartPre=-/usr/sbin/iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+ExecStartPre=/usr/sbin/iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+ExecStartPre=-/usr/sbin/sysctl -w net.ipv4.ip_forward=1
+
+# Launch hostapd AP daemon & trigger DHCP server
+ExecStart=/usr/sbin/hostapd /etc/hostapd/hostapd_extreme.conf
+ExecStartPost=/usr/bin/systemctl restart udhcpd
+
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,41 @@
+# ==============================================================================
+# Edge Computer Vision NVR (Frigate) & Media Streaming Stack (Jellyfin)
+# Resource Tuning Highlights:
+#   - shm_size: 256mb allocated for FFmpeg multi-stream frame buffers
+#   - tmpfs (/tmp/cache) mounted in RAM to eliminate SD/SSD write amplification
+#   - 7-day continuous recording offloaded directly to 3.7TB NFSv4 NAS
+# ==============================================================================
+
+services:
+  frigate:
+    container_name: frigate
+    privileged: true
+    restart: unless-stopped
+    image: ghcr.io/blakeblackshear/frigate:stable
+    shm_size: "256mb"
+    tmpfs:
+      - /tmp/cache
+    environment:
+      - FRIGATE_RTSP_USER=${FRIGATE_RTSP_USER:-admin}
+      - FRIGATE_RTSP_PASSWORD=${FRIGATE_RTSP_PASSWORD}
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/frigate:/media/frigate
+    ports:
+      - "5000:5000"
+      - "8971:8971"
+      - "8554:8554"
+      - "8555:8555/tcp"
+      - "8555:8555/udp"
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    user: "1000:1000"
+    network_mode: host
+    volumes:
+      - ./jellyfin_config:/config
+      - ./jellyfin_cache:/cache
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/media/tvshows:/media/tvshows
+    restart: unless-stopped

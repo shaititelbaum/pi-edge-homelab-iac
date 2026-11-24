@@ -1,0 +1,35 @@
+# ==============================================================================
+# Frigate NVR Configuration
+# CPU & Bandwidth Optimization:
+#   - Preview_01_sub (896x512 @ 5fps) -> Used strictly for CPU AI object detection
+#   - Preview_01_main (Full HD/4K)    -> Direct-to-disk NFS recording without re-encoding
+# ==============================================================================
+
+mqtt:
+  enabled: false
+
+objects:
+  track:
+    - person
+    - dog
+
+cameras:
+  salon:
+    ffmpeg:
+      inputs:
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@192.168.50.21:554/Preview_01_sub
+          roles:
+            - detect
+        - path: rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@192.168.50.21:554/Preview_01_main
+          roles:
+            - record
+    detect:
+      width: 896
+      height: 512
+      fps: 5
+    record:
+      enabled: true
+      continuous:
+        days: 7
+
+version: 0.18-0
