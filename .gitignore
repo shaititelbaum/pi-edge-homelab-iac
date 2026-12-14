@@ -28,4 +28,7 @@ wireguard_config/
 **/.terraform.lock.hcl
 venv/
 __pycache__/
+# Local Job-Hunt / Personal Notes
+LINKEDIN_AND_CV_SHOWCASE.md
+
 .DS_Store

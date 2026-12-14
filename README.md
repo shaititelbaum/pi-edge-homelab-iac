@@ -78,7 +78,6 @@ flowchart TD
 ```text
 pi-edge-homelab-iac/
 ├── README.md
-├── LINKEDIN_AND_CV_SHOWCASE.md                # Ready-to-use CV bullets & LinkedIn posts
 ├── .env.example
 ├── .gitignore
 ├── ansible/
