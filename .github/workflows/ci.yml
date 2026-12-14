@@ -1,0 +1,60 @@
+name: CI - Security, Lint & IaC Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan git history for leaked secrets
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz -C /tmp gitleaks
+          /tmp/gitleaks detect --source . --verbose
+
+  iac-and-code-checks:
+    name: Ansible, Docker Compose, Shell & Python Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Ansible, yamllint & shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible yamllint shellcheck
+
+      - name: Validate YAML syntax (yamllint)
+        run: |
+          yamllint -d "{extends: relaxed, rules: {line-length: disable}}" ansible/ compose/ .github/
+
+      - name: Validate Ansible Playbook syntax
+        run: |
+          ansible-playbook -i ansible/inventory.ini ansible/site.yml --syntax-check
+
+      - name: Validate Docker Compose configurations
+        run: |
+          for f in \
+            compose/cloud-stack/docker-compose.yml \
+            compose/media-nvr-stack/docker-compose.yml \
+            compose/monitoring-stack/docker-compose.monitoring.yml; do
+            echo "Validating $f ..."
+            docker compose --env-file .env.example -f "$f" config -q
+          done
+
+      - name: Lint Bash automation & networking scripts (shellcheck)
+        run: |
+          shellcheck networking/fix_wifi.sh automation/backup_to_nas.sh automation/auto_download.sh
+
+      - name: Validate Python syntax
+        run: |
+          python3 -m py_compile automation/fetch_tv.py
