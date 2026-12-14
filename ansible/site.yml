@@ -142,6 +142,39 @@
         job: "{{ homelab_root }}/pi-server/jellyfin/scripts/auto_download.sh > /dev/null 2>&1"
         state: present
 
+    # --------------------------------------------------------------------------
+    # 5. Observability Stack (Prometheus, Grafana, Node Exporter, cAdvisor)
+    # --------------------------------------------------------------------------
+    - name: Ensure monitoring stack directory exists on Raspberry Pi
+      ansible.builtin.file:
+        path: "{{ homelab_root }}/pi-server/monitoring"
+        state: directory
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0755"
+      tags: [monitoring]
+
+    - name: Deploy Prometheus, Grafana, and Docker Compose monitoring configs
+      ansible.builtin.copy:
+        src: "../compose/monitoring-stack/{{ item }}"
+        dest: "{{ homelab_root }}/pi-server/monitoring/{{ item }}"
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0644"
+      loop:
+        - docker-compose.monitoring.yml
+        - prometheus.yml
+        - grafana-datasources.yml
+      tags: [monitoring]
+
+    - name: Launch Prometheus + Grafana observability stack via Docker Compose
+      community.docker.docker_compose_v2:
+        project_src: "{{ homelab_root }}/pi-server/monitoring"
+        files:
+          - docker-compose.monitoring.yml
+        state: present
+      tags: [monitoring]
+
   handlers:
     - name: Reload systemd and restart hotspot
       ansible.builtin.systemd:
