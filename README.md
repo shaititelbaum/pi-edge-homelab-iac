@@ -58,6 +58,24 @@ flowchart TD
 
 ---
 
+## 📊 Live Observability & Storage Latency Proof (Prometheus + Grafana)
+
+Deployed declaratively via Ansible (`--tags monitoring`) with auto-provisioned dashboards (`grafana-dashboards.yml` + `node-exporter-full.json`), scraping both the **Raspberry Pi (`smpi`)** and the **TerraMaster NAS (`TNAS-41C0` at `192.168.50.179:9100`)**:
+
+* **Why Hybrid Storage Tiering Works (Telemetry Proof):**
+  * **Tier 1 — Pi Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
+  * **Tier 2 — 3.7TB NAS RAID (`TNAS-41C0`):** `13.9 weeks` uptime, `12.2–21.8 ms` mean read wait time (and `8.9K io/s` burst capacity) $\rightarrow$ ideal for bulk photos, Nextcloud, Frigate NVR video, and tar snapshots.
+
+| Raspberry Pi Edge Node (`smpi`) — System Overview | Raspberry Pi (`smpi`) — Local Disk IOPS & `<1ms` Latency |
+| :---: | :---: |
+| ![Pi Overview](docs/screenshots/grafana-pi-overview.png) | ![Pi Storage](docs/screenshots/grafana-pi-storage.png) |
+
+| TerraMaster NAS (`TNAS-41C0`) — System Overview | TerraMaster NAS (`TNAS-41C0`) — RAID IOPS & Throughput |
+| :---: | :---: |
+| ![NAS Overview](docs/screenshots/grafana-nas-overview.png) | ![NAS Storage](docs/screenshots/grafana-nas-storage.png) |
+
+---
+
 ## 🔧 3 Real-World Engineering Case Studies ("Problem $\rightarrow$ Fix")
 
 ### 1. Hybrid Storage Tiering & Unmounted-NFS Root Disk Protection
