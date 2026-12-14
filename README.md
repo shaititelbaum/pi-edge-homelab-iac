@@ -84,7 +84,7 @@ flowchart LR
 
 ---
 
-## 🔧 3 Real-World Engineering Case Studies ("Problem $\rightarrow$ Fix")
+## 🔧 4 Real-World Engineering Case Studies ("Problem $\rightarrow$ Fix")
 
 ### 1. Hybrid Storage Tiering & Unmounted-NFS Root Disk Protection
 * **The Problem:** Running a vector database (`tensorchord/pgvecto-rs`) and AI ML caches over NFS causes severe latency and locking crashes, while storing terabytes of photos and 24/7 NVR footage locally exhausts Pi storage. Worse, if the NAS drops offline overnight, a naive cron backup writing to `/mnt/nas_shai` silently fills `/` until the server crashes.
@@ -97,6 +97,12 @@ flowchart LR
 ### 3. Edge Computer Vision Resource Tuning & Subnet CIDR Migration
 * **The Problem:** Decoding full-res RTSP streams for AI object detection saturates ARM64 CPU cores and causes heavy disk wear. Additionally, upgrading to a Wi-Fi 7 primary router + bridged AP migrated the LAN from `192.168.1.0/24` to `192.168.50.0/24`.
 * **The Engineering Fix (`compose/media-nvr-stack/`):** Configured dual-stream RTSP in Frigate (`896x512 @ 5fps` substream for CPU detection; main stream direct-to-disk on NFS), allocated `shm_size: "256mb"` + `tmpfs` RAM cache, and parameterized host/NAS IPs via `.env` and Ansible inventory.
+
+### 4. Zero-Trust Remote Access & Multi-User Least-Privilege Isolation
+* **The Problem:** Accessing sensitive home services remotely—live **Frigate NVR security cameras**, **Immich** family photos, **Nextcloud** files, and **NAS** shares—via traditional router port-forwarding exposes the home network to brute-force and exploit risks. Additionally, multiple family members share the same underlying NAS and cloud apps.
+* **The Engineering Fix:**
+  * **Zero Open WAN Ports (`Tailscale` + `WireGuard`):** Deployed `tailscaled` and `wg-quick@wg0` on the Pi so all remote access to Frigate NVR, Immich, Nextcloud, Grafana, and SSH traverses an encrypted mesh/VPN tunnel with zero ports exposed to the public internet.
+  * **Multi-User RBAC & Non-Root Isolation:** Enforced per-user ACLs and isolated shares on the TerraMaster NAS, separate user accounts across Immich and Nextcloud, and non-root container UIDs (`UID 1000` for Jellyfin/Syncthing, `UID 999` `0700` for PostgreSQL).
 
 ---
 
