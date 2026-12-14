@@ -70,9 +70,9 @@ flowchart LR
     T2 -->|"Off-Array Cold Backup"| T3["Tier 3: External USB SSD\n932GB (/Volume1/@usb/usbshare1)\nIsolated from RAID Failures"]
 ```
 
-* **Tier 1 — Pi Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
-* **Tier 2 — 3.7TB NAS RAID + Internal SSD Cache (`TNAS-41C0`):** `13.9 weeks` uptime, steady `-350 io/s` (`-1.5 MB/s`) Frigate NVR write stream at `~9–14 ms` wait time $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
-* **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** `932 GB` dedicated external SSD attached to the NAS providing physical isolation from RAID/controller failures.
+* **Tier 1 — Pi 5 Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time on Raspberry Pi 5 (8GB) $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
+* **Tier 2 — 3.7TB NAS RAID + 120GB SSD Cache (`TNAS-41C0`):** TerraMaster NAS with **2x Seagate IronWolf 4TB SATA III (`ST4000VN006`)** in RAID + **120GB SATA III internal SSD cache** (`13.9 weeks` uptime, steady `-350 io/s` Frigate NVR write stream at `~9–14 ms` wait time) $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
+* **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** **1TB SanDisk Pro** external USB SSD attached to the NAS providing physical isolation from RAID/controller failures.
 
 | Raspberry Pi Edge Node (`smpi`) — System Overview | Raspberry Pi (`smpi`) — Local Disk IOPS & `<1ms` Latency |
 | :---: | :---: |
