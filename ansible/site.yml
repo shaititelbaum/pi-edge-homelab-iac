@@ -107,6 +107,22 @@
         daemon_reload: true
 
     # --------------------------------------------------------------------------
+    # 3b. Zero-Trust Remote Access (Tailscale Mesh & WireGuard VPN - No Open WAN Ports)
+    # --------------------------------------------------------------------------
+    - name: Ensure Tailscale zero-trust mesh daemon is enabled and running
+      ansible.builtin.systemd:
+        name: tailscaled.service
+        enabled: true
+        state: started
+      tags: [vpn, security]
+
+    - name: Ensure WireGuard VPN tunnel (wg0) is enabled on boot
+      ansible.builtin.systemd:
+        name: wg-quick@wg0.service
+        enabled: true
+      tags: [vpn, security]
+
+    # --------------------------------------------------------------------------
     # 4. Disaster Recovery & Automated Cron Jobs
     # --------------------------------------------------------------------------
     - name: Deploy fault-tolerant NAS + S3 backup script
