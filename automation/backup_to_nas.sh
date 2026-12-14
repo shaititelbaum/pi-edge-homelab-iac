@@ -43,11 +43,11 @@ echo "[OK] Pruned NAS backups older than 7 days."
 
 # 3. Optional Hybrid-Cloud Offsite Sync (AWS S3 / LocalStack S3 Glacier Tier)
 if command -v aws >/dev/null 2>&1 && [ -n "${S3_DR_BUCKET_NAME:-}" ]; then
-    ENDPOINT_ARG=""
+    ENDPOINT_ARGS=()
     if [ -n "${AWS_ENDPOINT_URL:-}" ]; then
-        ENDPOINT_ARG="--endpoint-url $AWS_ENDPOINT_URL"
+        ENDPOINT_ARGS=(--endpoint-url "$AWS_ENDPOINT_URL")
     fi
     echo "[INFO] Uploading offsite DR backup to s3://$S3_DR_BUCKET_NAME/ ..."
-    aws $ENDPOINT_ARG s3 cp "$BACKUP_FILE" "s3://$S3_DR_BUCKET_NAME/$(basename "$BACKUP_FILE")"
+    aws "${ENDPOINT_ARGS[@]}" s3 cp "$BACKUP_FILE" "s3://$S3_DR_BUCKET_NAME/$(basename "$BACKUP_FILE")"
     echo "[OK] Synced snapshot to S3 (managed by Terraform Glacier Lifecycle rules)."
 fi
