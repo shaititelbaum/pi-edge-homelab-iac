@@ -147,11 +147,14 @@
     # --------------------------------------------------------------------------
     - name: Ensure monitoring stack directory exists on Raspberry Pi
       ansible.builtin.file:
-        path: "{{ homelab_root }}/pi-server/monitoring"
+        path: "{{ item }}"
         state: directory
         owner: "{{ pi_user }}"
         group: "{{ pi_user }}"
         mode: "0755"
+      loop:
+        - "{{ homelab_root }}/pi-server/monitoring"
+        - "{{ homelab_root }}/pi-server/monitoring/dashboards"
       tags: [monitoring]
 
     - name: Deploy Prometheus, Grafana, and Docker Compose monitoring configs
@@ -165,6 +168,8 @@
         - docker-compose.monitoring.yml
         - prometheus.yml
         - grafana-datasources.yml
+        - grafana-dashboards.yml
+        - dashboards/node-exporter-full.json
       tags: [monitoring]
 
     - name: Launch Prometheus + Grafana observability stack via Docker Compose
