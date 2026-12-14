@@ -111,5 +111,5 @@ ansible-playbook -i inventory.ini site.yml --check --diff
 
 # 2. Deploy & Launch Prometheus + Grafana Observability Stack via Ansible
 ansible-playbook -i inventory.ini site.yml --tags monitoring
-# Open Grafana on port 3000 (Import Dashboard ID 1860 for Node Exporter Full)
+# Open Grafana on port 3000 ("Node Exporter Full" dashboard is auto-provisioned!)
 ```
