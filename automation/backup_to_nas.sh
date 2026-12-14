@@ -30,7 +30,7 @@ fi
 sudo mkdir -p "$BACKUP_DIR"
 
 echo "[INFO] Creating compressed archive of $SOURCE_DIR -> $BACKUP_FILE ..."
-if sudo tar -czf "$BACKUP_FILE" -C /home/shai pi-server; then
+if sudo tar --exclude="pi-server/immich_data/thumbs" --exclude="pi-server/immich/nextcloud_preview_cache" -czf "$BACKUP_FILE" -C /home/shai pi-server; then
     echo "[OK] NAS backup completed successfully: $BACKUP_FILE"
 else
     echo "[ERROR] Tar archive creation failed!" >&2
