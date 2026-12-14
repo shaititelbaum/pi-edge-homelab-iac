@@ -2,8 +2,9 @@
 
 ![Linux](https://img.shields.io/badge/Linux-ARM64_%2F_RHCSA-red)
 ![Ansible](https://img.shields.io/badge/Ansible-Configuration--as--Code-black)
-![Docker](https://img.shields.io/badge/Docker-13%2B_Containers-blue)
+![Docker](https://img.shields.io/badge/Docker-17%2B_Containers-blue)
 ![Observability](https://img.shields.io/badge/Prometheus-Grafana-orange)
+[![CI - Security, Lint & IaC Validation](https://github.com/shaititelbaum/pi-edge-homelab-iac/actions/workflows/ci.yml/badge.svg)](https://github.com/shaititelbaum/pi-edge-homelab-iac/actions/workflows/ci.yml)
 
 Infrastructure-as-Code (IaC), Linux kernel/networking automation, hybrid storage tiering, and Prometheus/Grafana observability powering my 24/7 bare-metal **Raspberry Pi (`smpi`) + 3.7TB NFSv4 NAS** home production server.
 
@@ -80,9 +81,12 @@ pi-edge-homelab-iac/
 ├── README.md
 ├── .env.example
 ├── .gitignore
+├── .github/
+│   └── workflows/
+│       └── ci.yml                             # Gitleaks secret scan, yamllint, Ansible syntax, Compose & ShellCheck
 ├── ansible/
 │   ├── inventory.ini                          # Target Raspberry Pi host inventory
-│   └── site.yml                               # Declarative Ansible playbook (NFS, systemd, cron, sysctl)
+│   └── site.yml                               # Declarative Ansible playbook (NFS, systemd, cron, monitoring)
 ├── compose/
 │   ├── cloud-stack/docker-compose.yml         # Immich, pgvecto-rs, Nextcloud, Syncthing, Pi-hole
 │   ├── media-nvr-stack/                       # Frigate NVR (tmpfs + 256MB shm) & Jellyfin
@@ -91,7 +95,7 @@ pi-edge-homelab-iac/
 │   ├── hotspot.service                        # Custom systemd unit for isolated NAT hotspot (wlan1)
 │   └── fix_wifi.sh                            # Self-healing mt7921u kernel module & iptables recovery
 └── automation/
-    ├── backup_to_nas.sh                       # Mountpoint-guarded NAS backup + 7d retention
+    ├── backup_to_nas.sh                       # Mountpoint-guarded NAS backup + 7d retention + S3 hook
     ├── fetch_tv.py                            # Asyncio/Telethon media ingestion daemon
     └── auto_download.sh                       # 15-minute cron wrapper
 ```
@@ -105,8 +109,7 @@ pi-edge-homelab-iac/
 cd ansible
 ansible-playbook -i inventory.ini site.yml --check --diff
 
-# 2. Launch Prometheus + Grafana Observability Stack
-cd ../compose/monitoring-stack
-docker compose -f docker-compose.monitoring.yml up -d
+# 2. Deploy & Launch Prometheus + Grafana Observability Stack via Ansible
+ansible-playbook -i inventory.ini site.yml --tags monitoring
 # Open Grafana on port 3000 (Import Dashboard ID 1860 for Node Exporter Full)
 ```

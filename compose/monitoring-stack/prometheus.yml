@@ -9,7 +9,7 @@ scrape_configs:
 
   - job_name: "pi_node_exporter"
     static_configs:
-      - targets: ["192.168.50.199:9100", "host.docker.internal:9100"]
+      - targets: ["192.168.50.199:9100"]
 
   - job_name: "pi_cadvisor_containers"
     static_configs:
