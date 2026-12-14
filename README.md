@@ -73,6 +73,7 @@ flowchart LR
 * **Tier 1 — Pi 5 Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time on Raspberry Pi 5 (8GB) $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
 * **Tier 2 — 3.7TB NAS RAID + 120GB SSD Cache (`TNAS-41C0`):** TerraMaster NAS with **2x Seagate IronWolf 4TB SATA III (`ST4000VN006`)** in RAID + **120GB SATA III internal SSD cache** (`13.9 weeks` uptime, steady `-350 io/s` Frigate NVR write stream at `~9–14 ms` wait time) $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
 * **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** **1TB SanDisk Pro** external USB SSD attached to the NAS providing physical isolation from RAID/controller failures.
+* **Power Resilience (UPS):** Entire compute, storage, and network stack (Pi 5, TerraMaster NAS, router, and IP camera) is backed by a **Tadiran Pro 1000VA / 600W Gen3 UPS** to prevent RAID/PostgreSQL corruption on dirty shutdowns and maintain continuous NVR recording during power outages.
 
 | Raspberry Pi Edge Node (`smpi`) — System Overview | Raspberry Pi (`smpi`) — Local Disk IOPS & `<1ms` Latency |
 | :---: | :---: |
@@ -96,7 +97,7 @@ flowchart LR
 
 ### 3. Edge Computer Vision Resource Tuning & Subnet CIDR Migration
 * **The Problem:** Decoding full-res RTSP streams for AI object detection saturates ARM64 CPU cores and causes heavy disk wear. Additionally, upgrading to a Wi-Fi 7 primary router + bridged AP migrated the LAN from `192.168.1.0/24` to `192.168.50.0/24`.
-* **The Engineering Fix (`compose/media-nvr-stack/`):** Configured dual-stream RTSP in Frigate (`896x512 @ 5fps` substream for CPU detection; main stream direct-to-disk on NFS), allocated `shm_size: "256mb"` + `tmpfs` RAM cache, and parameterized host/NAS IPs via `.env` and Ansible inventory.
+* **The Engineering Fix (`compose/media-nvr-stack/`):** Configured dual-stream RTSP ingestion from a **Reolink E1 Zoom V2 5MP** camera in Frigate (`896x512 @ 5fps` `Preview_01_sub` substream for CPU detection; `Preview_01_main` main stream direct-to-disk on NFS), allocated `shm_size: "256mb"` + `tmpfs` RAM cache, and parameterized host/NAS IPs via `.env` and Ansible inventory.
 
 ### 4. Zero-Trust Remote Access & Multi-User Least-Privilege Isolation
 * **The Problem:** Accessing sensitive home services remotely—live **Frigate NVR security cameras**, **Immich** family photos, **Nextcloud** files, and **NAS** shares—via traditional router port-forwarding exposes the home network to brute-force and exploit risks. Additionally, multiple family members share the same underlying NAS and cloud apps.
