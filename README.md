@@ -46,8 +46,10 @@ flowchart TD
         end
     end
 
-    subgraph Storage_Tier["3. Hybrid Storage Tier (3.7TB NFSv4 NAS - 192.168.50.179)"]
-        NFS["/mnt/nas_shai (NFSv4: timeo=900,retrans=5,_netdev)\nBulk Photos, Nextcloud Data, 7-Day NVR Video, Tar Snapshots"]
+    subgraph Storage_Tier["3. Hybrid Storage & 3-Tier Backup (TNAS-41C0 - 192.168.50.179)"]
+        NFS["/mnt/nas_shai (3.7TB RAID + Internal SSD Cache via NFSv4)\nBulk Photos, Nextcloud Data, 7-Day NVR Video, Tar Snapshots"]
+        ColdUSB["External 932GB USB SSD (/Volume1/@usb/usbshare1)\nOff-Array Cold Backup Tier"]
+        NFS -->|Off-Array Replication| ColdUSB
     end
 
     Immich -->|Tier 2 Bulk Media| NFS
@@ -58,13 +60,19 @@ flowchart TD
 
 ---
 
-## 📊 Live Observability & Storage Latency Proof (Prometheus + Grafana)
+## 📊 Live Observability & 3-Tier Storage Latency Proof (Prometheus + Grafana)
 
 Deployed declaratively via Ansible (`--tags monitoring`) with auto-provisioned dashboards (`grafana-dashboards.yml` + `node-exporter-full.json`), scraping both the **Raspberry Pi (`smpi`)** and the **TerraMaster NAS (`TNAS-41C0` at `192.168.50.179:9100`)**:
 
-* **Why Hybrid Storage Tiering Works (Telemetry Proof):**
-  * **Tier 1 — Pi Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
-  * **Tier 2 — 3.7TB NAS RAID (`TNAS-41C0`):** `13.9 weeks` uptime, `12.2–21.8 ms` mean read wait time (and `8.9K io/s` burst capacity) $\rightarrow$ ideal for bulk photos, Nextcloud, Frigate NVR video, and tar snapshots.
+```mermaid
+flowchart LR
+    T1["Tier 1: Pi Local Storage (mmcblk0)\n891 us (<1ms) Read Wait\nPostgres pgvecto-rs & ML Cache"] -->|"backup_to_nas.sh\n(mountpoint -q Guard)"| T2["Tier 2: TerraMaster NAS (TNAS-41C0)\n3.7TB RAID + Internal SSD Cache (NFSv4)\n~9-14ms Wait | -350 io/s NVR Writes"]
+    T2 -->|"Off-Array Cold Backup"| T3["Tier 3: External USB SSD\n932GB (/Volume1/@usb/usbshare1)\nIsolated from RAID Failures"]
+```
+
+* **Tier 1 — Pi Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
+* **Tier 2 — 3.7TB NAS RAID + Internal SSD Cache (`TNAS-41C0`):** `13.9 weeks` uptime, steady `-350 io/s` (`-1.5 MB/s`) Frigate NVR write stream at `~9–14 ms` wait time $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
+* **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** `932 GB` dedicated external SSD attached to the NAS providing physical isolation from RAID/controller failures.
 
 | Raspberry Pi Edge Node (`smpi`) — System Overview | Raspberry Pi (`smpi`) — Local Disk IOPS & `<1ms` Latency |
 | :---: | :---: |
