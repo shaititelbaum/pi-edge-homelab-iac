@@ -48,7 +48,7 @@ flowchart TD
 
     subgraph Storage_Tier["3. Hybrid Storage & 3-Tier Backup (TNAS-41C0 - 192.168.50.179)"]
         NFS["/mnt/nas_shai (3.7TB RAID + Internal SSD Cache via NFSv4)\nBulk Photos, Nextcloud Data, 7-Day NVR Video, Tar Snapshots"]
-        ColdUSB["External 932GB USB SSD (/Volume1/@usb/usbshare1)\nOff-Array Cold Backup Tier"]
+        ColdUSB["External 1TB SanDisk Extreme USB SSD (/Volume1/@usb/usbshare1)\nOff-Array Cold Backup Tier"]
         NFS -->|Off-Array Replication| ColdUSB
     end
 
@@ -66,13 +66,13 @@ Deployed declaratively via Ansible (`--tags monitoring`) with auto-provisioned d
 
 ```mermaid
 flowchart LR
-    T1["Tier 1: Pi Local Storage (mmcblk0)\n891 us (<1ms) Read Wait\nPostgres pgvecto-rs & ML Cache"] -->|"backup_to_nas.sh\n(mountpoint -q Guard)"| T2["Tier 2: TerraMaster NAS (TNAS-41C0)\n3.7TB RAID + Internal SSD Cache (NFSv4)\n~9-14ms Wait | -350 io/s NVR Writes"]
-    T2 -->|"Off-Array Cold Backup"| T3["Tier 3: External USB SSD\n932GB (/Volume1/@usb/usbshare1)\nIsolated from RAID Failures"]
+    T1["Tier 1: Pi Local Storage (mmcblk0)\n891 us (<1ms) Read Wait\nPostgres pgvecto-rs & ML Cache"] -->|"backup_to_nas.sh\n(mountpoint -q Guard)"| T2["Tier 2: TerraMaster NAS (TNAS-41C0)\n2x 2TB IronWolf RAID + 120GB SSD Cache (NFSv4)\n~9-14ms Wait | -350 io/s NVR Writes"]
+    T2 -->|"Off-Array Cold Backup"| T3["Tier 3: External USB SSD\n1TB SanDisk Extreme (/Volume1/@usb/usbshare1)\nIsolated from RAID Failures"]
 ```
 
 * **Tier 1 — Pi 5 Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time on Raspberry Pi 5 (8GB) $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
-* **Tier 2 — 3.7TB NAS RAID + 120GB SSD Cache (`TNAS-41C0`):** TerraMaster NAS with **2x 2TB Seagate IronWolf SATA III drives (4TB total)** in RAID + **120GB SATA III internal SSD cache** (`13.9 weeks` uptime, steady `-350 io/s` Frigate NVR write stream at `~9–14 ms` wait time) $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
-* **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** **1TB SanDisk Pro** external USB SSD attached to the NAS providing physical isolation from RAID/controller failures.
+* **Tier 2 — 3.7TB NAS RAID + 120GB SSD Cache (`TNAS-41C0`):** TerraMaster NAS with **2x 2TB Seagate IronWolf SATA III** drives in RAID + **120GB SATA III internal SSD cache** (`13.9 weeks` uptime, steady `-350 io/s` Frigate NVR write stream at `~9–14 ms` wait time) $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
+* **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** **1TB SanDisk Extreme** external USB SSD attached to the NAS providing physical isolation from RAID/controller failures.
 * **Power Resilience (UPS):** Entire compute, storage, and network stack (Pi 5, TerraMaster NAS, router, and IP camera) is backed by a **Tadiran Pro 1000VA / 600W Gen3 UPS** to prevent RAID/PostgreSQL corruption on dirty shutdowns and maintain continuous NVR recording during power outages.
 
 | Raspberry Pi Edge Node (`smpi`) — System Overview | Raspberry Pi (`smpi`) — Local Disk IOPS & `<1ms` Latency |
