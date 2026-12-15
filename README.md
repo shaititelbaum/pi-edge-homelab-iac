@@ -71,7 +71,7 @@ flowchart LR
 ```
 
 * **Tier 1 — Pi 5 Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time on Raspberry Pi 5 (8GB) $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
-* **Tier 2 — 3.7TB NAS RAID + 120GB SSD Cache (`TNAS-41C0`):** TerraMaster NAS with **2x Seagate IronWolf 4TB SATA III (`ST4000VN006`)** in RAID + **120GB SATA III internal SSD cache** (`13.9 weeks` uptime, steady `-350 io/s` Frigate NVR write stream at `~9–14 ms` wait time) $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
+* **Tier 2 — 3.7TB NAS RAID + 120GB SSD Cache (`TNAS-41C0`):** TerraMaster NAS with **2x 2TB Seagate IronWolf SATA III drives (4TB total)** in RAID + **120GB SATA III internal SSD cache** (`13.9 weeks` uptime, steady `-350 io/s` Frigate NVR write stream at `~9–14 ms` wait time) $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
 * **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** **1TB SanDisk Pro** external USB SSD attached to the NAS providing physical isolation from RAID/controller failures.
 * **Power Resilience (UPS):** Entire compute, storage, and network stack (Pi 5, TerraMaster NAS, router, and IP camera) is backed by a **Tadiran Pro 1000VA / 600W Gen3 UPS** to prevent RAID/PostgreSQL corruption on dirty shutdowns and maintain continuous NVR recording during power outages.
 
