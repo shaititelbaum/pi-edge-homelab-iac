@@ -109,4 +109,6 @@ services:
       - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/Macbook_Neo:/var/syncthing/Macbook_Neo
       - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/Macbook_Pro:/var/syncthing/Macbook_Pro
       - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/Windows_PC:/var/syncthing/Windows_PC
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/MacLink:/var/syncthing/MacLink
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/MacLink_AgyChats:/var/syncthing/MacLink_AgyChats
     restart: always
