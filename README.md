@@ -8,7 +8,7 @@
 
 Infrastructure-as-Code (IaC), Linux kernel/networking automation, hybrid storage tiering, and Prometheus/Grafana observability powering my 24/7 bare-metal **Raspberry Pi (`smpi`) + 3.7TB NFSv4 NAS** home production server.
 
-> Companion repository to **[`smarthome-iot-aws-pipeline`](https://github.com/shaititelbaum/smarthome-iot-aws-pipeline)** (4x ESP32-S3 dual-radar IoT mesh + Terraform/LocalStack AWS Kinesis & S3 Glacier pipeline).
+> Companion repository to **[`smarthome-iot-aws-pipeline`](https://github.com/shaititelbaum/smarthome-iot-aws-pipeline)** (4x ESP32-S3 dual-radar IoT mesh + Terraform/LocalStack AWS Kinesis & S3 Glacier pipeline). Live Pi 5 & TerraMaster NAS uptime metrics from Prometheus are pushed outbound every 15 minutes (0 open router ports) to **[`https://shai.services`](https://shai.services)** via AWS Lambda & DynamoDB.
 
 ---
 
