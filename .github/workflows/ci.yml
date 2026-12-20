@@ -46,7 +46,8 @@ jobs:
           for f in \
             compose/cloud-stack/docker-compose.yml \
             compose/media-nvr-stack/docker-compose.yml \
-            compose/monitoring-stack/docker-compose.monitoring.yml; do
+            compose/monitoring-stack/docker-compose.monitoring.yml \
+            compose/ingress-stack/docker-compose.yml; do
             echo "Validating $f ..."
             docker compose --env-file .env.example -f "$f" config -q
           done

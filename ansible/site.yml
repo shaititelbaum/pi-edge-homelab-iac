@@ -196,6 +196,55 @@
         state: present
       tags: [monitoring]
 
+    # --------------------------------------------------------------------------
+    # 6. Internal Layer-7 Reverse Proxy & Dashboard (Caddy, Homepage, *.pi DNS)
+    # --------------------------------------------------------------------------
+    - name: Ensure ingress stack and Pi-hole dnsmasq directories exist
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0755"
+      loop:
+        - "{{ homelab_root }}/pi-server/ingress"
+        - "{{ homelab_root }}/pi-server/ingress/homepage"
+        - "{{ homelab_root }}/pi-server/immich/etc-dnsmasq.d"
+      tags: [ingress, dns]
+
+    - name: Deploy Pi-hole wildcard local DNS rule (*.pi -> smpi)
+      ansible.builtin.copy:
+        src: ../compose/ingress-stack/02-homelab-wildcard.conf
+        dest: "{{ homelab_root }}/pi-server/immich/etc-dnsmasq.d/02-homelab-wildcard.conf"
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0644"
+      tags: [ingress, dns]
+
+    - name: Deploy Caddy reverse proxy and Homepage dashboard configurations
+      ansible.builtin.copy:
+        src: "../compose/ingress-stack/{{ item }}"
+        dest: "{{ homelab_root }}/pi-server/ingress/{{ item }}"
+        owner: "{{ pi_user }}"
+        group: "{{ pi_user }}"
+        mode: "0644"
+      loop:
+        - docker-compose.yml
+        - Caddyfile
+        - homepage/settings.yaml
+        - homepage/services.yaml
+        - homepage/widgets.yaml
+        - homepage/bookmarks.yaml
+      tags: [ingress]
+
+    - name: Launch Caddy + Homepage ingress stack via Docker Compose
+      community.docker.docker_compose_v2:
+        project_src: "{{ homelab_root }}/pi-server/ingress"
+        files:
+          - docker-compose.yml
+        state: present
+      tags: [ingress]
+
   handlers:
     - name: Reload systemd and restart hotspot
       ansible.builtin.systemd:

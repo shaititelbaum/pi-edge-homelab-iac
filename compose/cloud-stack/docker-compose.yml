@@ -69,7 +69,7 @@ services:
       - ./nextcloud_config:/var/www/html/config
       - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/external/original:/photos_original:rw
     environment:
-      - NEXTCLOUD_TRUSTED_DOMAINS=${PI_HOST_IP:-192.168.50.199} ${PI_HOSTNAME:-smpi.local}
+      - NEXTCLOUD_TRUSTED_DOMAINS=${PI_HOST_IP:-192.168.50.199} ${PI_HOSTNAME:-smpi.local} nextcloud.pi
       - POSTGRES_HOST=${PI_HOST_IP:-192.168.50.199}
       - POSTGRES_DB=${NEXTCLOUD_DB_NAME:-nextcloud_db}
       - POSTGRES_USER=${POSTGRES_USER:-postgres}
@@ -83,7 +83,9 @@ services:
     environment:
       - TZ=${TZ:-Asia/Jerusalem}
       - WEBPASSWORD=${PIHOLE_WEBPASSWORD}
-      - DNSMASQ_LISTENING=all
+      - FTLCONF_webserver_port=8081o,[::]:8081o
+      - FTLCONF_misc_etc_dnsmasq_d=true
+      - FTLCONF_dns_listeningMode=ALL
     volumes:
       - ./etc-pihole:/etc/pihole
       - ./etc-dnsmasq.d:/etc/dnsmasq.d

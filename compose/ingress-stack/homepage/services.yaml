@@ -1,0 +1,63 @@
+---
+- Smart Home & NVR:
+    - Home Assistant:
+        icon: home-assistant.png
+        href: http://ha.pi
+        description: Smart Home Automation & ESP32 Radar Mesh
+        siteMonitor: http://host.docker.internal:8123
+
+    - ESPHome:
+        icon: esphome.png
+        href: http://esphome.pi
+        description: ESP32-S3 Firmware & OTA Dashboard
+        siteMonitor: http://host.docker.internal:6052
+
+    - Frigate NVR:
+        icon: frigate.png
+        href: http://frigate.pi
+        description: AI Object Detection & Reolink 5MP NVR
+        siteMonitor: http://host.docker.internal:5000
+
+- Cloud & Media:
+    - Immich:
+        icon: immich.png
+        href: http://immich.pi
+        description: Self-Hosted AI Photo & Video Cloud
+        siteMonitor: http://host.docker.internal:2283
+
+    - Nextcloud:
+        icon: nextcloud.png
+        href: http://nextcloud.pi
+        description: Private Cloud Drive & Family Files
+        siteMonitor: http://host.docker.internal:8080
+
+    - Syncthing:
+        icon: syncthing.png
+        href: http://syncthing.pi
+        description: Continuous Multi-Device File Sync
+        siteMonitor: http://host.docker.internal:8384
+
+    - Jellyfin:
+        icon: jellyfin.png
+        href: http://jellyfin.pi
+        description: Home Media Streaming Server
+        siteMonitor: http://host.docker.internal:8096
+
+- Observability & Network:
+    - Grafana:
+        icon: grafana.png
+        href: http://grafana.pi
+        description: Pi 5 & TerraMaster NAS Dashboards
+        siteMonitor: http://host.docker.internal:3000
+
+    - Prometheus:
+        icon: prometheus.png
+        href: http://prometheus.pi
+        description: Time-Series Metrics & Exporters
+        siteMonitor: http://host.docker.internal:9090
+
+    - Pi-hole:
+        icon: pi-hole.png
+        href: http://pihole.pi
+        description: DNS Sinkhole & *.pi Wildcard DNS
+        siteMonitor: http://host.docker.internal:8081/admin/

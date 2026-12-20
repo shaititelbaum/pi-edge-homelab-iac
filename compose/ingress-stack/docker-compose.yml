@@ -1,0 +1,41 @@
+# ==============================================================================
+# Internal Layer-7 Reverse Proxy (Caddy) & Homelab Dashboard (Homepage)
+# Architectural Highlights:
+#   - Caddy runs in network_mode: host on port 80 so it can cleanly proxy both
+#     host-networked containers (Home Assistant, ESPHome, Immich, Jellyfin,
+#     Pi-hole) and bridged containers (Grafana, Prometheus, Frigate, Nextcloud,
+#     Syncthing, Homepage) via 127.0.0.1 with zero Docker bridge conflicts.
+#   - Homepage runs unprivileged on host port 3005 (container 3000) to avoid
+#     colliding with Grafana (3000) and Immich ML (3003).
+# ==============================================================================
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  homepage:
+    image: ghcr.io/gethomepage/homepage:latest
+    container_name: homepage
+    restart: unless-stopped
+    ports:
+      - "3005:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - TZ=${TZ:-Asia/Jerusalem}
+      - PUID=1000
+      - PGID=1000
+      - HOMEPAGE_ALLOWED_HOSTS=home.pi,${PI_HOST_IP:-192.168.50.199},${PI_HOST_IP:-192.168.50.199}:3005,${PI_TAILSCALE_IP:-100.102.219.71},${PI_TAILSCALE_IP:-100.102.219.71}:3005,${PI_HOSTNAME:-smpi.local},localhost:3005
+    volumes:
+      - ./homepage:/app/config
+
+volumes:
+  caddy_data:
+  caddy_config:
