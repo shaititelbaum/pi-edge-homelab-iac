@@ -13,7 +13,7 @@
         siteMonitor: http://host.docker.internal:6052
 
     - Frigate NVR:
-        icon: frigate.png
+        icon: frigate-light.png
         href: http://frigate.pi
         description: AI Object Detection & Reolink 5MP NVR
         siteMonitor: http://host.docker.internal:5000

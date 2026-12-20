@@ -113,6 +113,8 @@ flowchart LR
 
 Deployed declaratively via Ansible (`--tags ingress`) using **Caddy v2** (`network_mode: host` on port `80`), **Homepage** (`ghcr.io/gethomepage/homepage` on port `3005`), and **Pi-hole v6** wildcard DNS (`address=/.pi/192.168.50.199`, admin UI relocated to port `8081` so Caddy owns port `80` without disrupting `network_mode: host` containers):
 
+![Homepage Internal Ingress Dashboard](docs/screenshots/homepage-dashboard.png)
+
 | Internal URL | Upstream Target (`127.0.0.1`) | Notes |
 | :--- | :--- | :--- |
 | **`http://home.pi`** | Homepage (`:3005`) | Landing dashboard + live Pi 5 resource & service status dots (also default `:80` IP fallback) |
