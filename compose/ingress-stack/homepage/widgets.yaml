@@ -11,6 +11,11 @@
     units: metric
     disk: /
 
+- resources:
+    label: NAS (TNAS-41C0)
+    disk: /mnt/nas_shai
+    units: metric
+
 - datetime:
     text_size: lg
     format:

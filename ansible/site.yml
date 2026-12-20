@@ -235,6 +235,7 @@
         - homepage/services.yaml
         - homepage/widgets.yaml
         - homepage/bookmarks.yaml
+      notify: Restart Caddy reverse proxy
       tags: [ingress]
 
     - name: Launch Caddy + Homepage ingress stack via Docker Compose
@@ -250,4 +251,13 @@
       ansible.builtin.systemd:
         name: hotspot.service
         daemon_reload: true
+        state: restarted
+
+    - name: Restart Caddy reverse proxy
+      community.docker.docker_compose_v2:
+        project_src: "{{ homelab_root }}/pi-server/ingress"
+        files:
+          - docker-compose.yml
+        services:
+          - caddy
         state: restarted

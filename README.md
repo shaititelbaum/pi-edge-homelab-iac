@@ -126,6 +126,7 @@ Deployed declaratively via Ansible (`--tags ingress`) using **Caddy v2** (`netwo
 | **`http://nextcloud.pi`** | Nextcloud (`:8080`) | `nextcloud.pi` registered in `trusted_domains` + `127.0.0.1` in `trusted_proxies` |
 | **`http://syncthing.pi`** | Syncthing (`:8384`) | Caddy rewrites upstream `Host` header to satisfy Syncthing DNS-rebinding checks |
 | **`http://pihole.pi`** | Pi-hole v6 (`:8081`) | Bare `/` redirects cleanly to `/admin/` (`FTLCONF_webserver_port=8081o,[::]:8081o`) |
+| **`http://nas.pi`** | TerraMaster NAS (`192.168.50.179:8181`) | TNAS-41C0 TOS web UI + live 3.7TB free-space widget in Homepage |
 
 > **DNS Resolution:** Point your router LAN DHCP DNS to `192.168.50.199` (Pi-hole) for whole-LAN `*.pi` resolution, configure macOS Split DNS (`/etc/resolver/pi` with `nameserver 192.168.50.199`), or add Tailscale Split DNS (`pi` $\rightarrow$ `100.102.219.71`) with subnet routing (`192.168.50.0/24`) for remote access (`FTLCONF_dns_listeningMode=ALL`).
 
