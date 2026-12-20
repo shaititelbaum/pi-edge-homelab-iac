@@ -30,7 +30,7 @@ flowchart TD
     subgraph Edge_Compute["2. Raspberry Pi Edge Server (smpi - ARM64 Linux, Ansible-Managed)"]
         subgraph Cloud_Stack["Stateful Cloud & AI Photo Stack"]
             Immich["Immich Server + ML Container"]
-            PG["PostgreSQL (pgvecto-rs) + Redis\n(Tier 1: Local Disk for High IOPS)"]
+            PG["PostgreSQL (VectorChord) + Redis\n(Tier 1: Local Disk for High IOPS)"]
             Nextcloud["Nextcloud + Syncthing"]
             Immich --> PG
         end
@@ -68,11 +68,11 @@ Deployed declaratively via Ansible (`--tags monitoring`) with auto-provisioned d
 
 ```mermaid
 flowchart LR
-    T1["Tier 1: Pi Local Storage (mmcblk0)\n891 us (<1ms) Read Wait\nPostgres pgvecto-rs & ML Cache"] -->|"backup_to_nas.sh\n(mountpoint -q Guard)"| T2["Tier 2: TerraMaster NAS (TNAS-41C0)\n2x 2TB IronWolf RAID + 120GB SSD Cache (NFSv4)\n~9-14ms Wait | -350 io/s NVR Writes"]
+    T1["Tier 1: Pi Local Storage (mmcblk0)\n891 us (<1ms) Read Wait\nPostgres VectorChord & ML Cache"] -->|"backup_to_nas.sh\n(mountpoint -q Guard)"| T2["Tier 2: TerraMaster NAS (TNAS-41C0)\n2x 2TB IronWolf RAID + 120GB SSD Cache (NFSv4)\n~9-14ms Wait | -350 io/s NVR Writes"]
     T2 -->|"Off-Array Cold Backup"| T3["Tier 3: External USB SSD\n1TB SanDisk Extreme (/Volume1/@usb/usbshare1)\nIsolated from RAID Failures"]
 ```
 
-* **Tier 1 — Pi 5 Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time on Raspberry Pi 5 (8GB) $\rightarrow$ ideal for high-IOPS PostgreSQL (`pgvecto-rs`) & AI model caches.
+* **Tier 1 — Pi 5 Local Disk (`mmcblk0`):** `891 µs` (< 1 ms) mean read wait time on Raspberry Pi 5 (8GB) $\rightarrow$ ideal for high-IOPS PostgreSQL (`VectorChord`) & AI model caches.
 * **Tier 2 — 3.7TB NAS RAID + 120GB SSD Cache (`TNAS-41C0`):** TerraMaster NAS with **2x 2TB Seagate IronWolf SATA III** drives in RAID + **120GB SATA III internal SSD cache** (`13.9 weeks` uptime, steady `-350 io/s` Frigate NVR write stream at `~9–14 ms` wait time) $\rightarrow$ ideal for bulk photos, Nextcloud, NVR video, and nightly `pi-server` tar snapshots.
 * **Tier 3 — Cold External USB SSD (`/Volume1/@usb/usbshare1`):** **1TB SanDisk Extreme** external USB SSD attached to the NAS providing physical isolation from RAID/controller failures.
 * **Power Resilience (UPS):** Entire compute, storage, and network stack (Pi 5, TerraMaster NAS, router, and IP camera) is backed by a **Tadiran Pro 1000VA / 600W Gen3 UPS** to prevent RAID/PostgreSQL corruption on dirty shutdowns and maintain continuous NVR recording during power outages.
@@ -90,7 +90,7 @@ flowchart LR
 ## 🔧 4 Real-World Engineering Case Studies ("Problem $\rightarrow$ Fix")
 
 ### 1. Hybrid Storage Tiering & Unmounted-NFS Root Disk Protection
-* **The Problem:** Running a vector database (`tensorchord/pgvecto-rs`) and AI ML caches over NFS causes severe latency and locking crashes, while storing terabytes of photos and 24/7 NVR footage locally exhausts Pi storage. Worse, if the NAS drops offline overnight, a naive cron backup writing to `/mnt/nas_shai` silently fills `/` until the server crashes.
+* **The Problem:** Running a vector database (`PostgreSQL + VectorChord`) and AI ML caches over NFS causes severe latency and locking crashes, while storing terabytes of photos and 24/7 NVR footage locally exhausts Pi storage. Worse, if the NAS drops offline overnight, a naive cron backup writing to `/mnt/nas_shai` silently fills `/` until the server crashes.
 * **The Engineering Fix:** Pinned high-IOPS workloads (`immich_postgres` and ML cache) to local disk while mounting the 3.7TB NAS via `/etc/fstab` (`defaults,timeo=900,retrans=5,_netdev`). Engineered `automation/backup_to_nas.sh` to verify `mountpoint -q` before writing, attempt auto-remount, abort safely on failure, and enforce 7-day retention (`find -mtime +7`).
 
 ### 2. Self-Healing Linux Wireless Router & Kernel Module Recovery
@@ -148,7 +148,7 @@ pi-edge-homelab-iac/
 │   ├── inventory.ini                          # Target Raspberry Pi host inventory
 │   └── site.yml                               # Declarative Ansible playbook (NFS, systemd, cron, monitoring, ingress)
 ├── compose/
-│   ├── cloud-stack/docker-compose.yml         # Immich, pgvecto-rs, Nextcloud, Syncthing, Pi-hole (port 8081)
+│   ├── cloud-stack/docker-compose.yml         # Immich v4, VectorChord PG14, Nextcloud 35, Syncthing, Pi-hole (port 8081)
 │   ├── ingress-stack/                         # Caddy L7 reverse proxy, Homepage dashboard & *.pi wildcard DNS rule
 │   │   ├── docker-compose.yml
 │   │   ├── Caddyfile
