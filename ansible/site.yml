@@ -52,6 +52,7 @@
         mode: "0755"
       loop:
         - "{{ homelab_root }}/pi-server/immich_data/model-cache"
+        - "{{ homelab_root }}/pi-server/immich_data/server-cache"
         - "{{ homelab_root }}/pi-server/backups"
 
     - name: Ensure PostgreSQL data directory matches container UID 999 (0700)

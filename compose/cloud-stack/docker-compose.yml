@@ -8,12 +8,14 @@
 services:
   immich-server:
     container_name: immich_server
-    image: ghcr.io/immich-app/immich-server:release
+    image: ghcr.io/immich-app/immich-server:v4.0.0
     network_mode: host
     volumes:
       # Tier 2 (NFSv4 NAS): Central upload & bulk photo repository
       - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/external:/usr/src/app/upload
       - ${NAS_MOUNT_PATH:-/mnt/nas_shai}/immich/external/original:/usr/src/app/external:ro
+      # Tier 1 (Local Low-Latency Disk): Ephemeral server cache (geodata/etc.)
+      - /home/shai/pi-server/immich_data/server-cache:/cache
       - /etc/localtime:/etc/localtime:ro
     environment:
       - DB_HOSTNAME=${DB_HOSTNAME:-127.0.0.1}
@@ -28,7 +30,7 @@ services:
 
   immich-machine-learning:
     container_name: immich_machine_learning
-    image: ghcr.io/immich-app/immich-machine-learning:release
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0
     network_mode: host
     volumes:
       # Tier 1 (Local Low-Latency Disk): AI model cache requires fast local I/O
@@ -40,7 +42,7 @@ services:
 
   immich_postgres:
     container_name: immich_postgres
-    image: tensorchord/pgvecto-rs:pg14-v0.2.0
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0
     network_mode: host
     environment:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -58,7 +60,7 @@ services:
     restart: always
 
   nextcloud:
-    image: nextcloud:latest
+    image: nextcloud:35
     container_name: nextcloud
     ports:
       - "8080:80"
