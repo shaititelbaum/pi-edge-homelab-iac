@@ -1,0 +1,63 @@
+# ==============================================================================
+# Declarative Internal Layer-7 Reverse Proxy (Caddy v2)
+# Target: Raspberry Pi Edge Server (smpi / 192.168.50.199)
+# DNS:    Pi-hole wildcard *.pi -> 192.168.50.199
+# ==============================================================================
+{
+	# Internal .pi LAN/VPN domains use HTTP on port 80 (no public ACME TLS)
+	auto_https off
+}
+
+# Fallback for direct IP access (http://192.168.50.199 or Tailscale IP)
+:80 {
+	reverse_proxy 127.0.0.1:3005
+}
+
+http://home.pi {
+	reverse_proxy 127.0.0.1:3005
+}
+
+http://ha.pi {
+	reverse_proxy 127.0.0.1:8123
+}
+
+http://esphome.pi {
+	reverse_proxy 127.0.0.1:6052
+}
+
+http://immich.pi {
+	reverse_proxy 127.0.0.1:2283
+}
+
+http://grafana.pi {
+	reverse_proxy 127.0.0.1:3000
+}
+
+http://prometheus.pi {
+	reverse_proxy 127.0.0.1:9090
+}
+
+http://frigate.pi {
+	reverse_proxy 127.0.0.1:5000
+}
+
+http://jellyfin.pi {
+	reverse_proxy 127.0.0.1:8096
+}
+
+http://nextcloud.pi {
+	reverse_proxy 127.0.0.1:8080
+}
+
+http://syncthing.pi {
+	# Syncthing enforces Host-header DNS rebinding checks; rewrite Host for upstream
+	reverse_proxy 127.0.0.1:8384 {
+		header_up Host {upstream_hostport}
+	}
+}
+
+http://pihole.pi {
+	# Pi-hole v6 returns 403 on bare /; redirect root to /admin/
+	redir / /admin/ temporary
+	reverse_proxy 127.0.0.1:8081
+}

@@ -1,0 +1,18 @@
+---
+title: Pi-Edge Homelab (smpi)
+theme: dark
+color: slate
+headerStyle: clean
+statusStyle: dot
+hideVersion: true
+
+layout:
+  Smart Home & NVR:
+    style: row
+    columns: 3
+  Cloud & Media:
+    style: row
+    columns: 4
+  Observability & Network:
+    style: row
+    columns: 3

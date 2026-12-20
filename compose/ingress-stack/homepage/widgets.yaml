@@ -1,0 +1,19 @@
+---
+- greeting:
+    text_size: xl
+    text: "smpi — Raspberry Pi 5 Edge Homelab"
+
+- resources:
+    label: Pi 5 (smpi)
+    cpu: true
+    memory: true
+    cputemp: true
+    units: metric
+    disk: /
+
+- datetime:
+    text_size: lg
+    format:
+      timeStyle: short
+      dateStyle: medium
+      hour12: false

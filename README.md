@@ -2,7 +2,7 @@
 
 ![Linux](https://img.shields.io/badge/Linux-ARM64_%2F_RHCSA-red)
 ![Ansible](https://img.shields.io/badge/Ansible-Configuration--as--Code-black)
-![Docker](https://img.shields.io/badge/Docker-17%2B_Containers-blue)
+![Docker](https://img.shields.io/badge/Docker-19%2B_Containers-blue)
 ![Observability](https://img.shields.io/badge/Prometheus-Grafana-orange)
 [![CI - Security, Lint & IaC Validation](https://github.com/shaititelbaum/pi-edge-homelab-iac/actions/workflows/ci.yml/badge.svg)](https://github.com/shaititelbaum/pi-edge-homelab-iac/actions/workflows/ci.yml)
 
@@ -21,8 +21,10 @@ flowchart TD
         USB_Radio["External Alfa USB Radio\n(wlan1 / MediaTek mt7921u)"]
         Hotspot["systemd: hotspot.service + fix_wifi.sh\n(modprobe recovery, nmcli unmanaged, iptables NAT MASQUERADE)"]
         VPN["WireGuard (wg0) & Tailscale Mesh"]
-        PiHole["Pi-hole DNS Sinkhole"]
+        PiHole["Pi-hole DNS Sinkhole (:8081)\nWildcard *.pi -> 192.168.50.199"]
+        Caddy["Caddy L7 Reverse Proxy (:80)\n+ Homepage Dashboard (home.pi)"]
         WAN --> Hotspot --> USB_Radio
+        PiHole -. "*.pi DNS" .-> Caddy
     end
 
     subgraph Edge_Compute["2. Raspberry Pi Edge Server (smpi - ARM64 Linux, Ansible-Managed)"]
@@ -107,6 +109,28 @@ flowchart LR
 
 ---
 
+## 🌐 Internal Layer-7 Reverse Proxy & Dashboard (`*.pi` via Caddy + Homepage)
+
+Deployed declaratively via Ansible (`--tags ingress`) using **Caddy v2** (`network_mode: host` on port `80`), **Homepage** (`ghcr.io/gethomepage/homepage` on port `3005`), and **Pi-hole v6** wildcard DNS (`address=/.pi/192.168.50.199`, admin UI relocated to port `8081` so Caddy owns port `80` without disrupting `network_mode: host` containers):
+
+| Internal URL | Upstream Target (`127.0.0.1`) | Notes |
+| :--- | :--- | :--- |
+| **`http://home.pi`** | Homepage (`:3005`) | Landing dashboard + live Pi 5 resource & service status dots (also default `:80` IP fallback) |
+| **`http://ha.pi`** | Home Assistant (`:8123`) | Trusted local reverse proxy (`127.0.0.1`, `::1`) + native WebSocket proxying |
+| **`http://esphome.pi`** | ESPHome (`:6052`) | ESP32-S3 OTA dashboard & live serial logs |
+| **`http://immich.pi`** | Immich (`:2283`) | Self-hosted AI photo & video cloud |
+| **`http://grafana.pi`** | Grafana (`:3000`) | Auto-provisioned Pi 5 & NAS dashboards |
+| **`http://prometheus.pi`** | Prometheus (`:9090`) | Metrics scraper & TSDB |
+| **`http://frigate.pi`** | Frigate NVR (`:5000`) | Live camera streams & AI object detection |
+| **`http://jellyfin.pi`** | Jellyfin (`:8096`) | Home media streaming server |
+| **`http://nextcloud.pi`** | Nextcloud (`:8080`) | `nextcloud.pi` registered in `trusted_domains` + `127.0.0.1` in `trusted_proxies` |
+| **`http://syncthing.pi`** | Syncthing (`:8384`) | Caddy rewrites upstream `Host` header to satisfy Syncthing DNS-rebinding checks |
+| **`http://pihole.pi`** | Pi-hole v6 (`:8081`) | Bare `/` redirects cleanly to `/admin/` (`FTLCONF_webserver_port=8081o,[::]:8081o`) |
+
+> **DNS Resolution:** Point your router LAN DHCP DNS to `192.168.50.199` (Pi-hole) for whole-LAN `*.pi` resolution, configure macOS Split DNS (`/etc/resolver/pi` with `nameserver 192.168.50.199`), or add Tailscale Split DNS (`pi` $\rightarrow$ `100.102.219.71`) with subnet routing (`192.168.50.0/24`) for remote access (`FTLCONF_dns_listeningMode=ALL`).
+
+---
+
 ## 📂 Repository Structure
 
 ```text
@@ -119,9 +143,14 @@ pi-edge-homelab-iac/
 │       └── ci.yml                             # Gitleaks secret scan, yamllint, Ansible syntax, Compose & ShellCheck
 ├── ansible/
 │   ├── inventory.ini                          # Target Raspberry Pi host inventory
-│   └── site.yml                               # Declarative Ansible playbook (NFS, systemd, cron, monitoring)
+│   └── site.yml                               # Declarative Ansible playbook (NFS, systemd, cron, monitoring, ingress)
 ├── compose/
-│   ├── cloud-stack/docker-compose.yml         # Immich, pgvecto-rs, Nextcloud, Syncthing, Pi-hole
+│   ├── cloud-stack/docker-compose.yml         # Immich, pgvecto-rs, Nextcloud, Syncthing, Pi-hole (port 8081)
+│   ├── ingress-stack/                         # Caddy L7 reverse proxy, Homepage dashboard & *.pi wildcard DNS rule
+│   │   ├── docker-compose.yml
+│   │   ├── Caddyfile
+│   │   ├── 02-homelab-wildcard.conf
+│   │   └── homepage/                          # settings.yaml, services.yaml, widgets.yaml, bookmarks.yaml
 │   ├── media-nvr-stack/                       # Frigate NVR (tmpfs + 256MB shm) & Jellyfin
 │   └── monitoring-stack/                      # Prometheus, Grafana, Node Exporter, cAdvisor
 ├── networking/
@@ -144,5 +173,9 @@ ansible-playbook -i inventory.ini site.yml --check --diff
 
 # 2. Deploy & Launch Prometheus + Grafana Observability Stack via Ansible
 ansible-playbook -i inventory.ini site.yml --tags monitoring
-# Open Grafana on port 3000 ("Node Exporter Full" dashboard is auto-provisioned!)
+# Open Grafana at http://grafana.pi (or port 3000)
+
+# 3. Deploy & Launch Caddy L7 Reverse Proxy + Homepage Dashboard + *.pi DNS via Ansible
+ansible-playbook -i inventory.ini site.yml --tags ingress
+# Open Homepage at http://home.pi (or http://192.168.50.199)
 ```

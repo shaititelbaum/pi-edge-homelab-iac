@@ -1,0 +1,11 @@
+---
+- Repositories & Live Status:
+    - Pi-Edge Homelab IaC:
+        - icon: github.png
+          href: https://github.com/shaititelbaum/pi-edge-homelab-iac
+    - SmartHome IoT AWS Pipeline:
+        - icon: github.png
+          href: https://github.com/shaititelbaum/smarthome-iot-aws-pipeline
+    - Live Uptime Dashboard:
+        - icon: mdi-heart-pulse
+          href: https://shai.services
