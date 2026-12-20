@@ -35,6 +35,7 @@ services:
       - HOMEPAGE_ALLOWED_HOSTS=home.pi,${PI_HOST_IP:-192.168.50.199},${PI_HOST_IP:-192.168.50.199}:3005,${PI_TAILSCALE_IP:-100.102.219.71},${PI_TAILSCALE_IP:-100.102.219.71}:3005,${PI_HOSTNAME:-smpi.local},localhost:3005
     volumes:
       - ./homepage:/app/config
+      - ${NAS_MOUNT_PATH:-/mnt/nas_shai}:/mnt/nas_shai:ro
 
 volumes:
   caddy_data:

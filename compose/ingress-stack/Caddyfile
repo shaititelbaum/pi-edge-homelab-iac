@@ -61,3 +61,7 @@ http://pihole.pi {
 	redir / /admin/ temporary
 	reverse_proxy 127.0.0.1:8081
 }
+
+http://nas.pi {
+	reverse_proxy 192.168.50.179:8181
+}
