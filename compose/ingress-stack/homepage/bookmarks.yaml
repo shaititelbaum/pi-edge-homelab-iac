@@ -1,11 +1,54 @@
 ---
-- Repositories & Live Status:
-    - Pi-Edge Homelab IaC:
-        - icon: github.png
-          href: https://github.com/shaititelbaum/pi-edge-homelab-iac
-    - SmartHome IoT AWS Pipeline:
-        - icon: github.png
-          href: https://github.com/shaititelbaum/smarthome-iot-aws-pipeline
-    - Live Uptime Dashboard:
-        - icon: mdi-heart-pulse
+- Profiles & Live Sites:
+    - shai.services (Portfolio & Uptime):
+        - abbr: SS
+          icon: mdi-heart-pulse-#22c55e
           href: https://shai.services
+          description: Live Pi 5 & NAS Uptime Portfolio
+    - DogOps Live Demo:
+        - abbr: DO
+          icon: si-kubernetes-#326ce5
+          href: https://dogops.co
+          description: AWS EKS & GitOps Showcase
+    - LinkedIn:
+        - abbr: IN
+          icon: si-linkedin-#0a66c2
+          href: https://linkedin.com/in/shaititelbaum
+          description: linkedin.com/in/shaititelbaum
+    - Credly Certifications:
+        - abbr: CR
+          icon: si-credly-#ff6b00
+          href: https://www.credly.com/users/shai-tsvi-titelbaum
+          description: CKA · RHCSA · AWS SAA-C03
+    - GitHub Profile:
+        - abbr: GH
+          icon: si-github-#e2e8f0
+          href: https://github.com/shaititelbaum
+          description: github.com/shaititelbaum
+
+- GitHub Repositories:
+    - pi-edge-homelab-iac:
+        - abbr: PI
+          icon: si-github-#e2e8f0
+          href: https://github.com/shaititelbaum/pi-edge-homelab-iac
+          description: Bare-Metal Pi 5, Ansible & Ingress IaC
+    - smarthome-iot-aws-pipeline:
+        - abbr: IOT
+          icon: si-github-#e2e8f0
+          href: https://github.com/shaititelbaum/smarthome-iot-aws-pipeline
+          description: ESP32-S3 Radar Mesh & AWS Kinesis
+    - dogops-infra:
+        - abbr: INF
+          icon: si-github-#e2e8f0
+          href: https://github.com/shaititelbaum/dogops-infra
+          description: Terraform AWS EKS Infrastructure
+    - dogops-gitops:
+        - abbr: GIT
+          icon: si-github-#e2e8f0
+          href: https://github.com/shaititelbaum/dogops-gitops
+          description: ArgoCD GitOps Manifests
+    - shai-services-portfolio:
+        - abbr: WEB
+          icon: si-github-#e2e8f0
+          href: https://github.com/shaititelbaum/shai-services-portfolio
+          description: Serverless Portfolio & Uptime API
