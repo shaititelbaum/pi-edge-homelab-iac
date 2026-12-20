@@ -1,5 +1,5 @@
 # ==============================================================================
-# Stateful Cloud & AI Photo Stack (Immich, pgvecto-rs, Nextcloud, Syncthing, Pi-hole)
+# Stateful Cloud & AI Photo Stack (Immich v4, VectorChord PG14, Nextcloud 35, Syncthing, Pi-hole)
 # Architectural Highlight: Hybrid Storage Tiering
 #   - High-IOPS workloads (PostgreSQL vector DB & ML model cache) -> Local Pi SSD/Storage
 #   - Bulk sequential storage (Original photos, Nextcloud data, Syncthing) -> 3.7TB NFSv4 NAS
