@@ -20,6 +20,8 @@ wireguard_config/
 *.key
 *.pem
 *.crt
+*.cfg
+*.CFG
 
 # Terraform & Python Virtualenvs
 **/.terraform/
