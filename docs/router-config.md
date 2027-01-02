@@ -1,7 +1,7 @@
 # Primary Router Configuration Blueprint (ASUS RT-BE90U)
 
 Sanitized reference for rebuilding or auditing the primary LAN router.
-**Full binary backup (`.cfg`):** Stored off-repo on NAS / MacLink (**never commit `.cfg` files** — they contain Wi-Fi passphrases, admin credentials, and WireGuard private keys).
+**Full binary backup (`.cfg`):** Stored off-repo on NAS / SyncLink (**never commit `.cfg` files** — they contain Wi-Fi passphrases, admin credentials, and WireGuard private keys).
 
 ---
 
@@ -46,5 +46,5 @@ Sanitized reference for rebuilding or auditing the primary LAN router.
 
 ## 5. Backup & Restore Procedure
 1. **Export:** `Administration → Restore/Save/Upload Setting` → leave the debugging checkbox **unchecked** → click **Save setting**.
-2. **Store:** Save the `.cfg` file to your NAS / MacLink backup folder (never in Git).
+2. **Store:** Save the `.cfg` file to your NAS / SyncLink backup folder (never in Git).
 3. **Restore:** `Administration → Restore/Save/Upload Setting` → **Restore setting → Upload** the `.cfg` file.
