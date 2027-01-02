@@ -159,10 +159,19 @@ pi-edge-homelab-iac/
 ├── networking/
 │   ├── hotspot.service                        # Custom systemd unit for isolated NAT hotspot (wlan1)
 │   └── fix_wifi.sh                            # Self-healing mt7921u kernel module & iptables recovery
+├── docs/
+│   ├── router/router-config.md                # Sanitized ASUS RT-BE90U DDNS, DHCP, WireGuard & WoL blueprint
+│   ├── wollow/wolow-config.md                 # Sanitized Wolow + zero-port-forward remote PC control guide
+│   └── screenshots/                           # Grafana & Homepage observability screenshots
 └── automation/
     ├── backup_to_nas.sh                       # Mountpoint-guarded NAS backup + 7d retention + S3 hook
     ├── fetch_tv.py                            # Asyncio/Telethon media ingestion daemon
-    └── auto_download.sh                       # 15-minute cron wrapper
+    ├── auto_download.sh                       # 15-minute cron wrapper
+    ├── homelab_health_alert.py                # State-deduplicated Pushover health monitor (SD, NAS NFS, Docker)
+    ├── homelab-health-alert.service           # systemd oneshot unit for health monitor
+    ├── homelab-health-alert.timer             # 15-minute systemd timer
+    ├── homeassistant/                         # HA Pushover helper + sanitized Desktop PC SSH/WoL blueprint
+    └── windows/                               # WindowsMonitor.py (Pushover), config.json.example & task installer
 ```
 
 ---
