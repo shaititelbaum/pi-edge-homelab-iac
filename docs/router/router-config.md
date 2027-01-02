@@ -17,13 +17,16 @@ Sanitized reference for rebuilding or auditing the primary LAN router.
 ## 2. LAN & DHCP (Pi-hole Integration)
 - **DHCP DNS Server:** `192.168.50.199` (`smpi` / Pi-hole v6)
 - **Advertise router's IP in addition to user-specified DNS:** `No` (ensures LAN clients only use Pi-hole so `*.pi` wildcard DNS works)
+- **Manual DHCP Assignments (`Enable Manual Assignment: Yes`):**
+  - `Desktop-PC` (`<PC-MAC>`) → `192.168.50.100` (DNS `192.168.50.199`)
 
 ---
 
-## 3. WAN & DDNS
-- **Port Forwarding / DMZ:** Disabled (zero open WAN ports for homelab HTTP services)
+## 3. WAN, DDNS & Remote Wake-on-LAN
+- **Port Forwarding / DMZ:** Disabled (zero open WAN ports — including no WAN port forwarding for WoL or companion agents)
 - **DDNS:** Enabled (`WWW.ASUS.COM` → `<hostname>.asuscomm.com`)
 - **HTTPS/SSL Certificate:** `Auto`
+- **Network Tools → Wake on LAN (Offline List):** `Desktop-PC` (`<PC-MAC>`) saved for 1-click LAN wake via the router UI/app over WireGuard (paired with Home Assistant `switch.desktop_pc` on `smpi` so Layer-2 WoL packets originate inside `192.168.50.0/24` with zero open WAN ports)
 
 ---
 
