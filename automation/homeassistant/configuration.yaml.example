@@ -1,0 +1,56 @@
+# Sanitized Home Assistant configuration snippet for Desktop PC power controls
+# and Pushover notifications (zero open WAN ports; works on LAN & over WireGuard).
+# Prerequisites:
+#   - Persistent SSH key at /config/.ssh/id_ed25519 authorized on Windows PC
+#   - Pushover keys stored in /config/secrets.yaml (pushover_user_key, pushover_api_token)
+
+wake_on_lan:
+
+shell_command:
+  desktop_pc_sleep: >-
+    ssh -i /config/.ssh/id_ed25519 -o UserKnownHostsFile=/config/.ssh/known_hosts -o BatchMode=yes -o ConnectTimeout=5
+    Shai@192.168.50.100
+    'powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::SetSuspendState([System.Windows.Forms.PowerState]::Suspend, $false, $false)"'
+  desktop_pc_reboot: >-
+    ssh -i /config/.ssh/id_ed25519 -o UserKnownHostsFile=/config/.ssh/known_hosts -o BatchMode=yes -o ConnectTimeout=5
+    Shai@192.168.50.100 "shutdown /r /t 5 /c \"Home Assistant reboot\""
+  desktop_pc_shutdown: >-
+    ssh -i /config/.ssh/id_ed25519 -o UserKnownHostsFile=/config/.ssh/known_hosts -o BatchMode=yes -o ConnectTimeout=5
+    Shai@192.168.50.100 "shutdown /s /t 5 /c \"Home Assistant shutdown\""
+  desktop_pc_lock: >-
+    ssh -i /config/.ssh/id_ed25519 -o UserKnownHostsFile=/config/.ssh/known_hosts -o BatchMode=yes -o ConnectTimeout=5
+    Shai@192.168.50.100 "tsdiscon console"
+  pushover_notify: >-
+    python3 /config/scripts/pushover_notify.py "{{ title | default('Homelab Alert') }}" "{{ message }}" "{{ sound | default('pushover') }}"
+
+switch:
+  - platform: wake_on_lan
+    name: "Desktop PC"
+    mac: "<PC-MAC-ADDRESS>"
+    host: "192.168.50.100"
+    broadcast_address: "192.168.50.255"
+    turn_off:
+      action: shell_command.desktop_pc_shutdown
+
+template:
+  - button:
+      - name: "Desktop PC Sleep"
+        unique_id: "desktop_pc_sleep_btn"
+        icon: "mdi:power-sleep"
+        press:
+          - action: shell_command.desktop_pc_sleep
+      - name: "Desktop PC Reboot"
+        unique_id: "desktop_pc_reboot_btn"
+        icon: "mdi:restart"
+        press:
+          - action: shell_command.desktop_pc_reboot
+      - name: "Desktop PC Shutdown"
+        unique_id: "desktop_pc_shutdown_btn"
+        icon: "mdi:power"
+        press:
+          - action: shell_command.desktop_pc_shutdown
+      - name: "Desktop PC Lock"
+        unique_id: "desktop_pc_lock_btn"
+        icon: "mdi:lock"
+        press:
+          - action: shell_command.desktop_pc_lock

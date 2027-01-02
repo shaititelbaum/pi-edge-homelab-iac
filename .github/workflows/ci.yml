@@ -58,4 +58,4 @@ jobs:
 
       - name: Validate Python syntax
         run: |
-          python3 -m py_compile automation/fetch_tv.py
+          python3 -m py_compile automation/fetch_tv.py automation/homelab_health_alert.py automation/homeassistant/pushover_notify.py automation/windows/WindowsMonitor.py
